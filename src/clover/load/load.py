@@ -1035,7 +1035,11 @@ def process_device_ownership(
             "w",
         ) as f:
             daily_ownership.to_csv(
+<<<<<<< HEAD
                 f, header=None, index=False, lineterminator="\n"  # type: ignore
+=======
+                f, header=None, index=False, lineterminator=""  # type: ignore
+>>>>>>> master
             )
         logger.info(
             "Monthly deivice-ownership profile for %s successfully saved to %s.",

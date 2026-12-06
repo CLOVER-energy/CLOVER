@@ -51,8 +51,12 @@ from ..generation.solar import HybridPVTPanel, SolarPanel, SolarThermalPanel
 from .__utils__ import Minigrid
 from .storage_utils import HotWaterTank
 
+<<<<<<< HEAD
 __all__ = ("calculate_solar_thermal_output",)
 
+=======
+__all__ = ("calculate_pvt_output",)
+>>>>>>> master
 
 # Minimum irradiance threshold;
 #   To avoid edge cases, where a very small, but non-zero, irradiance causes the AI to
@@ -863,6 +867,7 @@ def _calculate_closed_loop_solar_thermal_output(  # pylint: disable=too-many-loc
     runs: int = 0
     st_collector_mass_flow_rate: float | None = None
 
+<<<<<<< HEAD
     # Determine information useful across all time steps information.
     thermal_scenario = _get_relevant_thermal_scenario(resource_type, scenario)
     default_supply_temperature: float = (
@@ -876,6 +881,15 @@ def _calculate_closed_loop_solar_thermal_output(  # pylint: disable=too-many-loc
         if thermal_desalination_plant.htf_mode == HTFMode.CLOSED_HTF
         else default_supply_temperature
     ) + ZERO_CELCIUS_OFFSET  # [degC]
+=======
+    # Instantiate maps for easy PV-T power lookups.
+    pvt_electric_power_per_unit_map: Dict[int, float] = {}
+    pvt_pump_times_map: Dict[int, int] = {}
+    tank_supply_temperature_map: Dict[int, float] = (  # pylint: disable=unused-variable
+        {}
+    )
+    tank_volume_supplied_map: Dict[int, float] = {}
+>>>>>>> master
 
     # Sanitise the mass flow rates.
     # Here, the logic we employ either utilises the throughput mass flow rate, if

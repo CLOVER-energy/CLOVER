@@ -20,6 +20,10 @@ not affect the overall running of the code.
 
 import os
 import random
+<<<<<<< HEAD
+=======
+import time
+>>>>>>> master
 import unittest
 
 import json
@@ -38,11 +42,15 @@ from pytest import fixture, TempPathFactory
 from clover.fileparser import INPUTS_DIRECTORY, SCENARIO_INPUTS_FILE
 
 from ...__main__ import main as clover_main
+<<<<<<< HEAD
 from ...__utils__ import (
     get_locations_foldername,
     PrioritisationStrategy,
     RAW_CLOVER_PATH,
 )
+=======
+from ...__utils__ import LOCATIONS_FOLDER_NAME, RAW_CLOVER_PATH
+>>>>>>> master
 
 # Default PV panel name:
 #    Name to use for the default PV panel.
@@ -178,7 +186,15 @@ class _BaseTest(unittest.TestCase):
 
         """
 
+<<<<<<< HEAD
         self.temp_location_name: str = f"{TEMP_LOCATION_FOLDER_NAME}_{uuid.uuid4()}"
+=======
+        self.temp_location_name: str = (
+            f"{TEMP_LOCATION_FOLDER_NAME}_"
+            + f"{time.ctime().replace(' ', '_').replace(':', '_').replace('__', '_')}"
+            + f"{random.random()}".split(".")[1]
+        )
+>>>>>>> master
         self.temp_location_path: str = os.path.join(
             (locations_foldername := get_locations_foldername()),
             self.temp_location_name,

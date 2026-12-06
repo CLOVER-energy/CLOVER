@@ -439,10 +439,17 @@ def _simulation_environmental_appraisal(  # pylint: disable=too-many-locals
 
     # Calculate operating GHGs of the system during this simulation
     try:
+<<<<<<< HEAD
         additional_om_emissions, subsystem_om_emissions = ghgs.calculate_total_om(
             (
                 system_details.initial_num_clean_water_buffer_tanks
                 if system_details.initial_num_clean_water_buffer_tanks is not None
+=======
+        om_ghgs = ghgs.calculate_total_om(
+            (
+                system_details.initial_num_buffer_tanks
+                if system_details.initial_num_buffer_tanks is not None
+>>>>>>> master
                 else 0
             ),
             (
@@ -458,8 +465,13 @@ def _simulation_environmental_appraisal(  # pylint: disable=too-many-locals
             system_details.diesel_capacity,
             ghg_inputs,
             (
+<<<<<<< HEAD
                 system_details.initial_num_clean_water_buffer_tanks
                 if system_details.initial_num_clean_water_buffer_tanks is not None
+=======
+                system_details.initial_num_buffer_tanks
+                if system_details.initial_num_buffer_tanks is not None
+>>>>>>> master
                 else 0
             ),
             (
@@ -469,9 +481,17 @@ def _simulation_environmental_appraisal(  # pylint: disable=too-many-locals
             ),
             logger,
             system_details.initial_pv_sizes,
+<<<<<<< HEAD
             system_details.initial_pvt_sizes,
             scenario,
             system_details.initial_st_sizes,
+=======
+            (
+                system_details.initial_pvt_size
+                if system_details.initial_pvt_size is not None
+                else 0
+            ),
+>>>>>>> master
             system_details.initial_storage_size,
             technical_appraisal,
             start_year,
@@ -684,10 +704,17 @@ def _simulation_financial_appraisal(  # pylint: disable=too-many-locals
     )
 
     # Calculate operating costs of the system during this simulation (discounted)
+<<<<<<< HEAD
     additional_om_costs, subsystem_om_costs = finance.total_om(
         (
             system_details.initial_num_clean_water_buffer_tanks
             if system_details.initial_num_clean_water_buffer_tanks is not None
+=======
+    om_costs = finance.total_om(
+        (
+            system_details.initial_num_buffer_tanks
+            if system_details.initial_num_buffer_tanks is not None
+>>>>>>> master
             else 0
         ),
         (
@@ -703,8 +730,13 @@ def _simulation_financial_appraisal(  # pylint: disable=too-many-locals
         system_details.diesel_capacity,
         finance_inputs,
         (
+<<<<<<< HEAD
             system_details.initial_num_clean_water_buffer_tanks
             if system_details.initial_num_clean_water_buffer_tanks is not None
+=======
+            system_details.initial_num_buffer_tanks
+            if system_details.initial_num_buffer_tanks is not None
+>>>>>>> master
             else 0
         ),
         (
@@ -714,11 +746,19 @@ def _simulation_financial_appraisal(  # pylint: disable=too-many-locals
         ),
         logger,
         system_details.initial_pv_sizes,
+<<<<<<< HEAD
         system_details.initial_cw_pvt_sizes,
         system_details.initial_hw_pvt_sizes,
         scenario,
         system_details.initial_cw_st_sizes,
         system_details.initial_hw_st_sizes,
+=======
+        (
+            system_details.initial_pvt_size
+            if system_details.initial_pvt_size is not None
+            else 0
+        ),
+>>>>>>> master
         system_details.initial_storage_size,
         technical_appraisal,
         start_year=system_details.start_year,

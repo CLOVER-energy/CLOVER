@@ -1,9 +1,9 @@
 name: Mypy
 
-on: [push, pull_request]
+on: [push
 
 jobs:
-  build:
+  mypy:
     runs-on: ubuntu-latest
 
     steps:

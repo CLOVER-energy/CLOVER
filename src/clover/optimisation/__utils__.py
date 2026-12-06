@@ -1103,6 +1103,7 @@ class OptimisationParameters:
             "clean_water_pvt_size_step": (
                 int(self.cw_pvt_size.step) if self.cw_pvt_size is not None else None
             ),
+<<<<<<< HEAD
             "clean_water_solar_thermal_size_max": (
                 int(self.cw_st_size.max) if self.cw_st_size is not None else None
             ),
@@ -1112,6 +1113,8 @@ class OptimisationParameters:
             "clean_water_solar_thermal_size_step": (
                 int(self.cw_st_size.step) if self.cw_st_size is not None else None
             ),
+=======
+>>>>>>> master
             "clean_water_tanks_max": (
                 int(self.clean_water_tanks.max)
                 if self.clean_water_tanks is not None
@@ -1136,6 +1139,7 @@ class OptimisationParameters:
             "hot_water_pvt_size_step": (
                 int(self.hw_pvt_size.step) if self.hw_pvt_size is not None else None
             ),
+<<<<<<< HEAD
             "hot_water_solar_thermal_size_max": (
                 int(self.hw_st_size.max) if self.hw_st_size is not None else None
             ),
@@ -1145,6 +1149,8 @@ class OptimisationParameters:
             "hot_water_solar_thermal_size_step": (
                 int(self.hw_st_size.step) if self.hw_st_size is not None else None
             ),
+=======
+>>>>>>> master
             "hot_water_tanks_max": (
                 int(self.hot_water_tanks.max)
                 if self.hot_water_tanks is not None

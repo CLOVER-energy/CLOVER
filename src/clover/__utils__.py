@@ -251,7 +251,7 @@ SUPPLY_TEMPERATURE: str = "supply_temperature"
 THROUGHPUT_MASS_FLOW_RATE: str = "throughput_mass_flow_rate"
 # Token:
 #   Keyword used when parsing the generation token.
-TOKEN: str = "renewables_ninja_token"
+TOKEN: str = "token"
 
 # Zero celcius offset:
 #   Used for offsetting zero degrees celcius in Kelvin.
@@ -988,7 +988,13 @@ def get_logger(logger_name: str, verbose: bool = False) -> logging.Logger:
     return logger
 
 
+<<<<<<< HEAD
 def hourly_profile_to_daily_sum(hourly_profile: pd.DataFrame | pd.Series) -> pd.Series:
+=======
+def hourly_profile_to_daily_sum(
+    hourly_profile: Union[pd.DataFrame, pd.Series],
+) -> pd.Series:
+>>>>>>> master
     """
     Converts an hour-by-hour profile to a sum for each day.
 
@@ -1181,10 +1187,13 @@ class KeyResults:
             data_dict["Average daily hot-water PV-T electricity supplied / kWh"] = (
                 round(self.average_daily_hw_pvt_generation, 3)
             )
+<<<<<<< HEAD
         if self.average_daily_hw_renewable_fraction is not None:
             data_dict["Average daily hot-water renewable fraction"] = round(
                 self.average_daily_hw_renewable_fraction, 3
             )
+=======
+>>>>>>> master
         if self.average_daily_hw_supplied is not None:
             data_dict["Average daily hot water supplied / litres"] = round(
                 self.average_daily_hw_supplied, 3
@@ -2128,6 +2137,7 @@ class DesalinationScenario:
         )
 
         try:
+<<<<<<< HEAD
             thermal_collector_scenarios: list[ThermalCollectorScenario] = (
                 [
                     ThermalCollectorScenario(
@@ -2146,6 +2156,16 @@ class DesalinationScenario:
                 ]
                 if SOLAR_THERMAL_COLLECTOR_SCENARIOS in desalination_inputs
                 else []
+=======
+            pvt_scenario: PVTScenario = PVTScenario(
+                HTFMode(desalination_inputs[PVT_SCENARIO]["heats"]),
+                (
+                    desalination_inputs[PVT_SCENARIO]["htf_heat_capacity"]
+                    if "htf_heat_capacity" in desalination_inputs[PVT_SCENARIO]
+                    else HEAT_CAPACITY_OF_WATER
+                ),
+                desalination_inputs[PVT_SCENARIO]["mass_flow_rate"],
+>>>>>>> master
             )
         except ValueError as e:
             logger.error(
@@ -2411,6 +2431,7 @@ class HotWaterScenario:
             ) from None
 
         try:
+<<<<<<< HEAD
             thermal_collector_scenarios = (
                 [
                     ThermalCollectorScenario(
@@ -2429,6 +2450,16 @@ class HotWaterScenario:
                 ]
                 if SOLAR_THERMAL_COLLECTOR_SCENARIOS in hot_water_inputs
                 else []
+=======
+            pvt_scenario: PVTScenario = PVTScenario(
+                HTFMode(hot_water_inputs[PVT_SCENARIO]["heats"]),
+                (
+                    hot_water_inputs[PVT_SCENARIO]["htf_heat_capacity"]
+                    if "htf_heat_capacity" in hot_water_inputs[PVT_SCENARIO]
+                    else HEAT_CAPACITY_OF_WATER
+                ),
+                hot_water_inputs[PVT_SCENARIO]["mass_flow_rate"],
+>>>>>>> master
             )
         except IndexError as e:
             logger.error(
@@ -2990,6 +3021,7 @@ class SystemDetails:
 
     diesel_capacity: float = 0
     end_year: int = 0
+<<<<<<< HEAD
     final_converter_sizes: dict[Any, int] | None = None
     final_cw_pvt_sizes: dict[str, float] | defaultdict[str, float] = dataclasses.field(
         default_factory=lambda: collections.defaultdict(float)
@@ -3030,6 +3062,30 @@ class SystemDetails:
     initial_num_hot_water_tanks: int | None = 0
     initial_pv_sizes: dict[str, float] | defaultdict[str, float] = dataclasses.field(
         default_factory=lambda: collections.defaultdict(float)
+=======
+    final_converter_sizes: Optional[Dict[str, int]] = None
+    final_cw_pvt_size: Optional[float] = 0
+    final_hw_pvt_size: Optional[float] = 0
+    final_num_buffer_tanks: Optional[int] = 0
+    final_num_clean_water_tanks: Optional[int] = 0
+    final_num_hot_water_tanks: Optional[int] = 0
+    final_pv_sizes: Union[Dict[str, float], DefaultDict[str, float]] = (
+        dataclasses.field(  # type: ignore [assignment]
+            default_factory=lambda: collections.defaultdict(float)
+        )
+    )
+    final_storage_size: float = 0
+    initial_converter_sizes: Optional[Dict[str, int]] = None
+    initial_cw_pvt_size: Optional[float] = 0
+    initial_hw_pvt_size: Optional[float] = 0
+    initial_num_buffer_tanks: Optional[int] = 0
+    initial_num_clean_water_tanks: Optional[int] = 0
+    initial_num_hot_water_tanks: Optional[int] = 0
+    initial_pv_sizes: Union[Dict[str, float], DefaultDict[str, float]] = (
+        dataclasses.field(  # type: ignore [assignment]
+            default_factory=lambda: collections.defaultdict(float)
+        )
+>>>>>>> master
     )
     initial_storage_size: float = 0
     required_feedwater_sources: list[str] | None = None
@@ -3803,6 +3859,7 @@ class TechnicalAppraisal:
             "unmet_energy_fraction": self.unmet_energy_fraction,
         }
 
+<<<<<<< HEAD
         # Add the fractions of power that were consumed providing each resource.
         if self.power_consumed_fraction is not None:
             if ResourceType.CLEAN_WATER in self.power_consumed_fraction:
@@ -3817,6 +3874,12 @@ class TechnicalAppraisal:
                 technical_appraisal_dict["hot_water_power_consumption_fraction"] = (
                     self.power_consumed_fraction[ResourceType.HOT_CLEAN_WATER]
                 )
+=======
+        if self.clean_water_blackouts is not None:
+            technical_appraisal_dict["clean_water_blackouts"] = (
+                self.clean_water_blackouts
+            )
+>>>>>>> master
 
         # Remove any "Nan" entries.
         technical_appraisal_dict = {

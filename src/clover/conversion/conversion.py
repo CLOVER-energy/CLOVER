@@ -203,7 +203,11 @@ class Converter:
 
         """
 
+<<<<<<< HEAD
         self.input_resource_consumption: dict[ResourceType, float] = (
+=======
+        self.input_resource_consumption: Dict[ResourceType, float] = (
+>>>>>>> master
             input_resource_consumption
         )
         self.maximum_output_capacity: float = maximum_output_capacity
@@ -623,6 +627,7 @@ class ThermalDesalinationPlant(MultiInputConverter):
 
         self.hot_water_return_temperature: float | None = hot_water_return_temperature
         self.htf_mode = htf_mode
+<<<<<<< HEAD
         self.maximum_feedwater_temperature: float | None = maximum_feedwater_temperature
         self.maximum_htf_temperature: float | None = maximum_htf_temperature
         self._minimum_feedwater_temperature: float | None = (
@@ -667,6 +672,17 @@ class ThermalDesalinationPlant(MultiInputConverter):
             return self.maximum_output_capacity
 
         return self._minimum_output_capacity
+=======
+        self.maximum_feedwater_temperature: Optional[float] = (
+            maximum_feedwater_temperature
+        )
+        self.maximum_htf_temperature: Optional[float] = maximum_htf_temperature
+        self.minimum_feedwater_temperature: Optional[float] = (
+            minimum_feedwater_temperature
+        )
+        self.minimum_htf_temperature: Optional[float] = minimum_htf_temperature
+        self.minimum_output_capacity: Optional[float] = minimum_output_capacity
+>>>>>>> master
 
     @classmethod
     def from_dict(cls, input_data: dict[str, Any], logger: Logger) -> Any:
