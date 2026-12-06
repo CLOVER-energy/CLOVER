@@ -351,11 +351,7 @@ class Minigrid:
                 if "battery" in minigrid_inputs
                 else None
             ),
-<<<<<<< HEAD
             buffer_tank,  # type: ignore
-=======
-            buffer_tank,
->>>>>>> master
             clean_water_tank,
             (
                 minigrid_inputs[CONVERSION][DC_TO_AC]
@@ -375,15 +371,7 @@ class Minigrid:
             diesel_generator,
             diesel_water_heater,
             electric_water_heater,
-<<<<<<< HEAD
             heat_exchanger,
-=======
-            (
-                exchangers[minigrid_inputs[EXCHANGER]]
-                if EXCHANGER in minigrid_inputs
-                else None
-            ),
->>>>>>> master
             hot_water_tank,
             inverter,
             pv_panels,

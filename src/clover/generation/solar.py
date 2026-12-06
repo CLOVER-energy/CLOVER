@@ -1848,7 +1848,6 @@ class PVPanel(SolarPanel, panel_type=SolarPanelType.PV):
             solar_inputs.get("absorptivity", 1),
             (area := solar_inputs.get("area", 1)),
             azimuthal_orientation,
-<<<<<<< HEAD
             solar_inputs.get("emissivity", 1),
             solar_inputs.get("land_use", area),
             solar_inputs.get("lifetime", 30),
@@ -1857,27 +1856,6 @@ class PVPanel(SolarPanel, panel_type=SolarPanelType.PV):
             solar_inputs.get("reference_efficiency", 0.125),
             solar_inputs.get("reference_temperature", 25),
             solar_inputs.get("thermal_coefficient", 0.005),
-=======
-            solar_inputs["lifetime"],
-            solar_inputs[NAME],
-            pv_unit,
-            pv_unit_overrided,
-            (
-                solar_inputs["reference_efficiency"]
-                if "reference_efficiency" in solar_inputs
-                else None
-            ),
-            (
-                solar_inputs["reference_temperature"]
-                if "reference_temperature" in solar_inputs
-                else None
-            ),
-            (
-                solar_inputs["thermal_coefficient"]
-                if "thermal_coefficient" in solar_inputs
-                else None
-            ),
->>>>>>> master
             tilt,
             tracking,
         )

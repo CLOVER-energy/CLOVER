@@ -17,11 +17,7 @@ the clover module from the command-line interface.
 
 """
 
-<<<<<<< HEAD
 __version__ = "6.0.0a3"
-=======
-__version__ = "5.1.2"
->>>>>>> master
 
 import collections
 import datetime
@@ -804,16 +800,9 @@ def main(  # pylint: disable=too-many-locals, too-many-statements
     ):
         # Set up the system to call renewables.ninja at a slower rate.
         logger.info("Begining weather-data fetching.")
-<<<<<<< HEAD
         weather_data_thread: weather.WeatherDataThread | None = (
             weather.WeatherDataThread(
                 os.path.join(auto_generated_files_directory, "weather"),
-=======
-        weather_data_thread: Optional[weather.WeatherDataThread] = (
-            weather.WeatherDataThread(
-                os.path.join(auto_generated_files_directory, "weather"),
-                generation_inputs,
->>>>>>> master
                 global_settings_inputs,
                 location,
                 f"{parsed_args.location}_{weather.WEATHER_LOGGER_NAME}",
@@ -1170,14 +1159,11 @@ def main(  # pylint: disable=too-many-locals, too-many-statements
                         if parsed_args.clean_water_pvt_system_size is not None
                         else 0
                     ),
-<<<<<<< HEAD
                     (
                         parsed_args.clean_water_solar_thermal_system_size
                         if parsed_args.clean_water_solar_thermal_system_size is not None
                         else 0
                     ),
-=======
->>>>>>> master
                     conventional_cw_source_profiles,
                     converters,
                     disable_tqdm,
@@ -1188,14 +1174,11 @@ def main(  # pylint: disable=too-many-locals, too-many-statements
                         if parsed_args.hot_water_pvt_system_size is not None
                         else 0
                     ),
-<<<<<<< HEAD
                     (
                         parsed_args.hot_water_solar_thermal_system_size
                         if parsed_args.hot_water_solar_thermal_system_size is not None
                         else 0
                     ),
-=======
->>>>>>> master
                     {
                         panel.name: total_solar_data[panel.name][
                             solar.SolarDataType.TOTAL_IRRADIANCE.value
@@ -1412,7 +1395,6 @@ def main(  # pylint: disable=too-many-locals, too-many-statements
             print(f"Running an optimisation with:\n{optimisation_string}")
 
             try:
-<<<<<<< HEAD
                 time_delta, optimisation_results, simulated_systems = (
                     multiple_optimisation_step(
                         conventional_cw_source_profiles,
@@ -1455,45 +1437,6 @@ def main(  # pylint: disable=too-many-locals, too-many-statements
                         electric_yearly_load_statistics,
                         optimisation_number=optimisation_number,
                     )
-=======
-                time_delta, optimisation_results = multiple_optimisation_step(
-                    conventional_cw_source_profiles,
-                    converters,
-                    disable_tqdm,
-                    finance_inputs,
-                    ghg_inputs,
-                    grid_profile,
-                    {
-                        panel_name: solar_data[
-                            solar.SolarDataType.TOTAL_IRRADIANCE.value
-                        ]
-                        for panel_name, solar_data in total_solar_data.items()
-                    },
-                    kerosene_usage,
-                    location,
-                    logger,
-                    minigrid,
-                    optimisation,
-                    optimisation_inputs,
-                    {
-                        panel_name: solar_data[solar.SolarDataType.TEMPERATURE.value]
-                        for panel_name, solar_data in total_solar_data.items()
-                    },
-                    total_loads,
-                    {
-                        pv_panel.name: total_solar_data[pv_panel.name][
-                            solar.SolarDataType.ELECTRICITY.value
-                        ]
-                        * minigrid.pv_panel.pv_unit
-                        for pv_panel in (minigrid.pv_panels + minigrid.pvt_panels)  # type: ignore
-                    },
-                    (
-                        total_wind_data[wind.WindDataType.WIND_SPEED.value]
-                        if total_wind_data is not None
-                        else None
-                    ),
-                    electric_yearly_load_statistics,
->>>>>>> master
                 )
             except Exception as e:
                 print(f"Beginning CLOVER optimisation runs {'.' * 28}    {FAILED}")
