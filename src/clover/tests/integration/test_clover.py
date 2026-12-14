@@ -180,7 +180,7 @@ class _BaseTest(unittest.TestCase):
         """
 
         self.temp_location_name: str = f"{TEMP_LOCATION_FOLDER_NAME}_{uuid.uuid4()}"
-x        self.temp_location_path: str = os.path.join(
+        self.temp_location_path: str = os.path.join(
             (locations_foldername := get_locations_foldername()),
             self.temp_location_name,
         )
