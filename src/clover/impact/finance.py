@@ -699,12 +699,25 @@ def get_total_equipment_cost(  # pylint: disable=too-many-locals, too-many-state
             installation_year,
         )
 
-    storage_cost = _component_cost(
-        finance_inputs[ImpactingComponent.STORAGE.value][COST],
-        finance_inputs[ImpactingComponent.STORAGE.value][COST_DECREASE],
-        storage_size,
-        installation_year,
-    )
+    if ImpactingComponent.STORAGE.value not in finance_inputs and storage_size > 0:
+        logger.error(
+            "%sNo storage financial input information provided.%s",
+            BColours.fail,
+            BColours.endc,
+        )
+        raise InputFileError(
+            "finance inputs",
+            "No storage financial input information provided and a non-zero amount of "
+            "storage is being considered.",
+        )
+    storage_cost: float = 0
+    if storage_size > 0:
+        storage_cost = _component_cost(
+            finance_inputs[ImpactingComponent.STORAGE.value][COST],
+            finance_inputs[ImpactingComponent.STORAGE.value][COST_DECREASE],
+            storage_size,
+            installation_year,
+        )
 
     total_installation_cost = (
         buffer_tank_installation_cost
@@ -1300,14 +1313,27 @@ def total_om(  # pylint: disable=too-many-locals
             end_year=end_year,
         )
 
-    storage_om = _component_om(
-        finance_inputs[ImpactingComponent.STORAGE.value][OM],
-        storage_size,
-        finance_inputs,
-        logger,
-        start_year=start_year,
-        end_year=end_year,
-    )
+    if ImpactingComponent.STORAGE.value not in finance_inputs and storage_size > 0:
+        logger.error(
+            "%sNo storage financial input information provided.%s",
+            BColours.fail,
+            BColours.endc,
+        )
+        raise InputFileError(
+            "finance inputs",
+            "No storage financial input information provided and a non-zero amount of "
+            "storage is being considered.",
+        )
+    storage_om: float = 0
+    if storage_size > 0:
+        storage_om = _component_om(
+            finance_inputs[ImpactingComponent.STORAGE.value][OM],
+            storage_size,
+            finance_inputs,
+            logger,
+            start_year=start_year,
+            end_year=end_year,
+        )
 
     return (
         buffer_tank_om

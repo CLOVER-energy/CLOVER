@@ -238,7 +238,7 @@ class SimulationTests(_BaseTest):  # pylint: disable=too-many-public-methods
 
         """
 
-        clover_args = self.args
+        clover_args = list(self.args)
 
         # Update the scenario file accordingly.
         self._update_scenario_file(
@@ -249,7 +249,7 @@ class SimulationTests(_BaseTest):  # pylint: disable=too-many-public-methods
             "prioritise_self_generation", prioritise_self_generation
         )
         self._update_scenario_file("pv", pv)
-        # self._update_scenario_file("storage", storage) # < Will be enabled under #70.
+        self._update_scenario_file("battery", storage)
 
         # Append CLI arguments as necessary for the simulation.
         if pv:
@@ -263,13 +263,10 @@ class SimulationTests(_BaseTest):  # pylint: disable=too-many-public-methods
         if storage:
             if storage_size is None:
                 raise Exception(
-                    "Cannot run a CLOVER test simulation with PV but no pv size "
-                    "specified."
+                    "Cannot run a CLOVER test simulation with storage but no storage "
+                    "size specified."
                 )
             clover_args.extend(["--storage-size", str(storage_size)])
-        # This else block will be removed under #70.
-        else:
-            clover_args.extend(["--storage-size", "0"])
 
         # Call CLOVER with these arguments.
         clover_main(clover_args)
@@ -1567,6 +1564,94 @@ class SimulationTests(_BaseTest):  # pylint: disable=too-many-public-methods
             lcue=1377.525,
             renewables_fraction=1.0,
             unmet_energy_fraction=1.0,
+        )
+
+    @pytest.mark.integtest
+    def test_zero_storage_matches_battery_disabled(self):
+        """
+        Tests that `battery: false` matches `battery: true` with `--storage-size 0`.
+
+        """
+
+        disabled_output = self._run_clover_simulation(
+            True, True, True, False, pv_size=20
+        )
+
+        # Run the same scenario with `battery: true` and `--storage-size 0`.
+        self.output_name = "test_output_zero_storage"
+        self.args = [
+            "--location",
+            self.temp_location_name,
+            "--output",
+            self.output_name,
+            "--simulation",
+            "--analyse",
+            "--skip-plots",
+        ]
+        zero_size_output = self._run_clover_simulation(
+            True, True, True, True, pv_size=20, storage_size=0
+        )
+
+        disabled_sim = disabled_output["simulation_1"]
+        zero_size_sim = zero_size_output["simulation_1"]
+
+        self.assertEqual(
+            disabled_sim["analysis_results"], zero_size_sim["analysis_results"]
+        )
+        self.assertEqual(
+            disabled_sim["system_appraisal"], zero_size_sim["system_appraisal"]
+        )
+        self.assertEqual(disabled_sim["initial_storage_size"], 0)
+        self.assertEqual(disabled_sim["final_storage_size"], 0)
+        self.assertEqual(
+            disabled_sim["initial_storage_size"], zero_size_sim["initial_storage_size"]
+        )
+        self.assertEqual(
+            disabled_sim["final_storage_size"], zero_size_sim["final_storage_size"]
+        )
+
+    @pytest.mark.integtest
+    def test_battery_disabled_without_energy_system_battery(self):
+        """
+        Tests `battery: false` when no `battery` key is defined in energy_system.yaml.
+
+        """
+
+        energy_system_filepath = os.path.join(
+            self.temp_location_path,
+            INPUTS_DIRECTORY,
+            "simulation",
+            "energy_system.yaml",
+        )
+        with open(energy_system_filepath, "r", encoding="utf-8") as f:
+            energy_system_inputs = yaml.safe_load(f)
+        energy_system_inputs.pop("battery", None)
+        with open(energy_system_filepath, "w", encoding="utf-8") as f:
+            yaml.dump(energy_system_inputs, f)
+
+        info_file_data = self._run_clover_simulation(
+            False, False, True, False, pv_size=20
+        )
+        self._check_output(
+            info_file_data,
+            average_daily_diesel=0.0,
+            average_daily_grid_energy=0.0,
+            average_daily_grid_times=0.0,
+            average_daily_renewables_energy=5.801,
+            average_daily_storage_energy=0.0,
+            blackouts=0.543,
+            cumulative_cost=41805.298,
+            cumulative_ghgs=255001.055,
+            cumulative_pv_generation=36685.0,
+            diesel_capacity=0.0,
+            diesel_times=0.0,
+            final_pv_size=19.0,
+            final_storage_size=0.0,
+            initial_pv_size=20.0,
+            initial_storage_size=0.0,
+            lcue=2.548,
+            renewables_fraction=1.0,
+            unmet_energy_fraction=0.692,
         )
 
     @unittest.skip("No need to test scenario with no power generation sources.")

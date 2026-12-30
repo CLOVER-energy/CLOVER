@@ -1390,8 +1390,8 @@ def multiple_optimisation_step(  # pylint: disable=too-many-locals, too-many-sta
             )
         else:
             logger.info(
-                "No storage sizes passed in, %sPV is disabled%s so no PV sizes will be "
-                "considered.",
+                "No storage sizes passed in, %sbattery storage is disabled%s so no "
+                "storage sizes will be considered.",
                 BColours.fail,
                 BColours.endc,
             )

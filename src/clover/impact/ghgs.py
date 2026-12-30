@@ -404,9 +404,22 @@ def calculate_total_equipment_ghgs(  # pylint: disable=too-many-locals
             pvt_array_size, ghg_inputs, ImpactingComponent.PV.value, year
         )
 
-    storage_ghgs = calculate_ghgs(
-        storage_size, ghg_inputs, ImpactingComponent.STORAGE.value, year
-    )
+    if ImpactingComponent.STORAGE.value not in ghg_inputs and storage_size > 0:
+        logger.error(
+            "%sNo storage GHG input information provided.%s",
+            BColours.fail,
+            BColours.endc,
+        )
+        raise InputFileError(
+            "battery inputs",
+            "No storage GHG input information provided and a non-zero amount of "
+            "storage is being considered.",
+        )
+    storage_ghgs: float = 0
+    if storage_size > 0:
+        storage_ghgs = calculate_ghgs(
+            storage_size, ghg_inputs, ImpactingComponent.STORAGE.value, year
+        )
 
     # Calculate misc GHGs.
     misc_ghgs = calculate_misc_ghgs(
@@ -1023,9 +1036,26 @@ def calculate_total_om(  # pylint: disable=too-many-locals
             start_year,
             end_year,
         )
-    storage_om_ghgs = calculate_om_ghgs(
-        storage_size, ghg_inputs, ImpactingComponent.STORAGE.value, start_year, end_year
-    )
+    if ImpactingComponent.STORAGE.value not in ghg_inputs and storage_size > 0:
+        logger.error(
+            "%sNo storage GHG input information provided.%s",
+            BColours.fail,
+            BColours.endc,
+        )
+        raise InputFileError(
+            "battery inputs",
+            "No storage GHG input information provided and a non-zero amount of "
+            "storage is being considered.",
+        )
+    storage_om_ghgs: float = 0
+    if storage_size > 0:
+        storage_om_ghgs = calculate_om_ghgs(
+            storage_size,
+            ghg_inputs,
+            ImpactingComponent.STORAGE.value,
+            start_year,
+            end_year,
+        )
 
     return (
         buffer_tank_om_ghgs

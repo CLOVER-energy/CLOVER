@@ -18,8 +18,8 @@ from unittest import mock
 
 import pandas as pd
 
-from ....__utils__ import Inverter
-from ...finance import _inverter_expenditure
+from ....__utils__ import InputFileError, Inverter
+from ...finance import _inverter_expenditure, get_total_equipment_cost, total_om
 
 
 class _BaseFinanceTest(unittest.TestCase):
@@ -221,3 +221,113 @@ class TestInverterExpenditure(_BaseFinanceTest):
                 end_year=3,
             ),
         )
+
+
+class TestZeroStorageFinance(_BaseFinanceTest):
+    """Tests finance calculations when battery storage is omitted."""
+
+    def test_zero_storage_without_storage_inputs(self) -> None:
+        """Zero storage succeeds without storage finance inputs."""
+
+        finance_inputs = dict(self.finance_inputs)
+        finance_inputs.pop("storage")
+        finance_inputs["general"] = {"o&m": 500}
+
+        cost_without_storage_key = get_total_equipment_cost(
+            0,
+            0,
+            {},
+            0.0,
+            finance_inputs,
+            0,
+            0,
+            self.logger,
+            {},
+            0.0,
+            0.0,
+        )
+        cost_with_storage_key = get_total_equipment_cost(
+            0,
+            0,
+            {},
+            0.0,
+            self.finance_inputs,
+            0,
+            0,
+            self.logger,
+            {},
+            0.0,
+            0.0,
+        )
+        self.assertEqual(cost_without_storage_key, cost_with_storage_key)
+
+        om_without_storage_key = total_om(
+            0,
+            0,
+            {},
+            0.0,
+            finance_inputs,
+            0,
+            0,
+            self.logger,
+            {},
+            0.0,
+            0.0,
+            start_year=0,
+            end_year=5,
+        )
+        om_with_storage_key = total_om(
+            0,
+            0,
+            {},
+            0.0,
+            self.finance_inputs,
+            0,
+            0,
+            self.logger,
+            {},
+            0.0,
+            0.0,
+            start_year=0,
+            end_year=5,
+        )
+        self.assertEqual(om_without_storage_key, om_with_storage_key)
+
+    def test_nonzero_storage_without_storage_inputs_raises(self) -> None:
+        """Non-zero storage raises InputFileError when storage inputs are absent."""
+
+        finance_inputs = dict(self.finance_inputs)
+        finance_inputs.pop("storage")
+        finance_inputs["general"] = {"o&m": 500}
+
+        with self.assertRaises(InputFileError):
+            get_total_equipment_cost(
+                0,
+                0,
+                {},
+                0.0,
+                finance_inputs,
+                0,
+                0,
+                self.logger,
+                {},
+                0.0,
+                10.0,
+            )
+
+        with self.assertRaises(InputFileError):
+            total_om(
+                0,
+                0,
+                {},
+                0.0,
+                finance_inputs,
+                0,
+                0,
+                self.logger,
+                {},
+                0.0,
+                10.0,
+                start_year=0,
+                end_year=5,
+            )

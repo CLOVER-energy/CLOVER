@@ -457,6 +457,13 @@ def check_scenario(
 
     """
 
+    if scenario.battery and minigrid.battery is None:
+        raise InputFileError(
+            "energy system inputs",
+            "No battery was provided despite the scenario specifying that battery "
+            "storage is included.",
+        )
+
     if scenario.desalination_scenario is not None and minigrid.clean_water_tank is None:
         raise InputFileError(
             "energy system inputs",

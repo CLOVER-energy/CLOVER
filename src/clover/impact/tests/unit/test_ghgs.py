@@ -12,14 +12,20 @@ test_ghgs.py - Tests for the ghgs module for CLOVER's impact component.
 
 """
 
+import copy
 import unittest
 
+from typing import Any, Dict
 from unittest import mock
 
 import pandas as pd
 
-from ....__utils__ import Inverter
-from ...ghgs import _calculate_inverter_ghgs
+from ....__utils__ import InputFileError, Inverter
+from ...ghgs import (
+    _calculate_inverter_ghgs,
+    calculate_total_equipment_ghgs,
+    calculate_total_om,
+)
 
 
 class _BaseGHGsTest(unittest.TestCase):
@@ -226,3 +232,115 @@ class TestInverterExpenditure(_BaseGHGsTest):
                 1,
             ),
         )
+
+
+class TestZeroStorageGHGs(_BaseGHGsTest):
+    """Tests GHG calculations when battery storage is omitted."""
+
+    def test_zero_storage_without_storage_inputs(self) -> None:
+        """Zero storage succeeds without storage GHG inputs."""
+
+        ghg_inputs: Dict[str, Any] = copy.deepcopy(self.ghg_inputs)
+        ghg_inputs.pop("storage")
+        ghg_inputs["diesel_generator"]["o&m"] = 0.0
+        ghg_inputs_with_storage: Dict[str, Any] = copy.deepcopy(self.ghg_inputs)
+        ghg_inputs_with_storage["diesel_generator"]["o&m"] = 0.0
+
+        ghgs_without_storage_key = calculate_total_equipment_ghgs(
+            0,
+            0,
+            {},
+            0.0,
+            ghg_inputs,
+            0,
+            0,
+            self.logger,
+            {},
+            0.0,
+            0.0,
+        )
+        ghgs_with_storage_key = calculate_total_equipment_ghgs(
+            0,
+            0,
+            {},
+            0.0,
+            ghg_inputs_with_storage,
+            0,
+            0,
+            self.logger,
+            {},
+            0.0,
+            0.0,
+        )
+        self.assertEqual(ghgs_without_storage_key, ghgs_with_storage_key)
+
+        om_without_storage_key = calculate_total_om(
+            0,
+            0,
+            {},
+            0.0,
+            ghg_inputs,
+            0,
+            0,
+            self.logger,
+            {},
+            0.0,
+            0.0,
+            start_year=0,
+            end_year=5,
+        )
+        om_with_storage_key = calculate_total_om(
+            0,
+            0,
+            {},
+            0.0,
+            ghg_inputs_with_storage,
+            0,
+            0,
+            self.logger,
+            {},
+            0.0,
+            0.0,
+            start_year=0,
+            end_year=5,
+        )
+        self.assertEqual(om_without_storage_key, om_with_storage_key)
+
+    def test_nonzero_storage_without_storage_inputs_raises(self) -> None:
+        """Non-zero storage raises InputFileError when storage inputs are absent."""
+
+        ghg_inputs: Dict[str, Any] = copy.deepcopy(self.ghg_inputs)
+        ghg_inputs.pop("storage")
+        ghg_inputs["diesel_generator"]["o&m"] = 0.0
+
+        with self.assertRaises(InputFileError):
+            calculate_total_equipment_ghgs(
+                0,
+                0,
+                {},
+                0.0,
+                ghg_inputs,
+                0,
+                0,
+                self.logger,
+                {},
+                0.0,
+                10.0,
+            )
+
+        with self.assertRaises(InputFileError):
+            calculate_total_om(
+                0,
+                0,
+                {},
+                0.0,
+                ghg_inputs,
+                0,
+                0,
+                self.logger,
+                {},
+                0.0,
+                10.0,
+                start_year=0,
+                end_year=5,
+            )
