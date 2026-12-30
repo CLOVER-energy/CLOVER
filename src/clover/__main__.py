@@ -1091,7 +1091,11 @@ def main(  # pylint: disable=too-many-locals, too-many-statements
                     conventional_cw_source_profiles,
                     converters,
                     disable_tqdm,
-                    parsed_args.storage_size,
+                    (
+                        parsed_args.storage_size
+                        if parsed_args.storage_size is not None
+                        else 0
+                    ),
                     grid_profile,
                     (
                         parsed_args.hot_water_pvt_system_size

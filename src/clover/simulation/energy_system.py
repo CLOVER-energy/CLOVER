@@ -1062,7 +1062,7 @@ def run_simulation(  # pylint: disable=too-many-locals, too-many-statements
     conventional_cw_source_profiles: Optional[Dict[WaterSource, pd.DataFrame]],
     converters: Union[Dict[str, Converter], List[Converter]],
     disable_tqdm: bool,
-    electric_storage_size: float,
+    electric_storage_size: Optional[float],
     grid_profile: Optional[pd.DataFrame],
     hot_water_pvt_size: int,
     irradiance_data: Dict[str, pd.Series],
@@ -1181,15 +1181,20 @@ def run_simulation(  # pylint: disable=too-many-locals, too-many-statements
 
     """
 
-    # Currently, only systems including batteries are supported.
-    if minigrid.battery is None:
+    # Treat disabled battery scenarios and omitted storage sizes as zero storage.
+    if not scenario.battery or electric_storage_size is None:
+        electric_storage_size = 0.0
+
+    # Ensure battery details are available whenever battery storage is enabled.
+    if scenario.battery and minigrid.battery is None:
         logger.error(
             "%sNo battery information available when calling the energy system.%s",
             BColours.fail,
             BColours.endc,
         )
-        raise Exception(
-            "No battery information available when calling the energy system."
+        raise InputFileError(
+            "energy system inputs",
+            "No battery information available when calling the energy system.",
         )
 
     # Start timer to see how long simulation will take
@@ -1481,26 +1486,32 @@ def run_simulation(  # pylint: disable=too-many-locals, too-many-statements
     )
 
     # Initialise battery storage parameters
-    maximum_battery_energy_throughput: float = (
-        electric_storage_size
-        * minigrid.battery.cycle_lifetime
-        * minigrid.battery.storage_unit
-    )
-    initial_battery_storage: float = (
-        electric_storage_size
-        * minigrid.battery.maximum_charge
-        * minigrid.battery.storage_unit
-    )
-    maximum_battery_storage: float = (
-        electric_storage_size
-        * minigrid.battery.maximum_charge
-        * minigrid.battery.storage_unit
-    )
-    minimum_battery_storage: float = (
-        electric_storage_size
-        * minigrid.battery.minimum_charge
-        * minigrid.battery.storage_unit
-    )
+    if scenario.battery and minigrid.battery is not None:
+        maximum_battery_energy_throughput: float = (
+            electric_storage_size
+            * minigrid.battery.cycle_lifetime
+            * minigrid.battery.storage_unit
+        )
+        initial_battery_storage: float = (
+            electric_storage_size
+            * minigrid.battery.maximum_charge
+            * minigrid.battery.storage_unit
+        )
+        maximum_battery_storage: float = (
+            electric_storage_size
+            * minigrid.battery.maximum_charge
+            * minigrid.battery.storage_unit
+        )
+        minimum_battery_storage: float = (
+            electric_storage_size
+            * minigrid.battery.minimum_charge
+            * minigrid.battery.storage_unit
+        )
+    else:
+        maximum_battery_energy_throughput = 0.0
+        initial_battery_storage = 0.0
+        maximum_battery_storage = 0.0
+        minimum_battery_storage = 0.0
     cumulative_battery_storage_power: float = 0.0
     hourly_battery_storage: Dict[int, float] = {}
     new_hourly_battery_storage: float = 0.0
@@ -2047,10 +2058,14 @@ def run_simulation(  # pylint: disable=too-many-locals, too-many-statements
             )
             for pv_panel in minigrid.pv_panels
         },
-        float(
-            electric_storage_size
-            * minigrid.battery.storage_unit
-            * np.min(battery_health_frame[ColumnHeader.BATTERY_HEALTH.value])
+        (
+            float(
+                electric_storage_size
+                * minigrid.battery.storage_unit
+                * np.min(battery_health_frame[ColumnHeader.BATTERY_HEALTH.value])
+            )
+            if scenario.battery and minigrid.battery is not None
+            else 0.0
         ),
         {
             converter.name: available_converters.count(converter)
@@ -2076,7 +2091,11 @@ def run_simulation(  # pylint: disable=too-many-locals, too-many-statements
             if pv_sizes is not None
             else {pv_panel.name: 0 for pv_panel in minigrid.pv_panels}
         ),
-        float(electric_storage_size * minigrid.battery.storage_unit),
+        (
+            float(electric_storage_size * minigrid.battery.storage_unit)
+            if scenario.battery and minigrid.battery is not None
+            else 0.0
+        ),
         (
             [source.name for source in required_cw_feedwater_sources]
             if len(required_cw_feedwater_sources) > 0

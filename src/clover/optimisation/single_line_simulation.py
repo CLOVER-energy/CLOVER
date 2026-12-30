@@ -207,7 +207,10 @@ def single_line_simulation(  # pylint: disable=too-many-locals, too-many-stateme
         )
 
     # If storage was maxed out:
-    if potential_system.system_details.initial_storage_size == storage_size.max:
+    if (
+        potential_system.system_details.initial_storage_size == storage_size.max
+        and optimisation.scenario.battery
+    ):
         logger.info("Increasing storage size.")
 
         # Increase and iterate over the various power-generation sizes.
